@@ -3,18 +3,20 @@ import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useNavigation } from 'react-router'
 import { Icon } from '../components/AcaciaIcons'
 import { BootSplash, BrandLogo } from '../components/BrandMark'
-import { CommandPalette } from '../components/CommandPalette'
+import { CommandPalette, LazyMount } from '../components/lazyDialogs'
 import { GlobalToast } from '../components/GlobalToast'
 import { LicensesLink } from '../components/LicensesLink'
 import { PrivacyLink } from '../components/PrivacyLink'
-import { SyncPanel } from '../components/SettingsPanels'
+import { SyncPanel } from '../components/SyncPanel'
 import type { IconName } from '../core/icons'
 import { useCloudSyncCoordinator } from '../hooks/useCloudSyncCoordinator'
+import i18n from '../i18n'
+import { preloadPrivacyPolicy } from '../pages/privacy/policyLoader'
 import { useConsentStore } from '../store/useConsentStore'
 import { prefetchPages } from './prefetch'
 
-// 同意面板含政策全文與授權清單，只有需要詢問時才下載
-const ConsentGate = lazy(() => import('../components/ConsentGate'))
+// 同意面板含政策全文與授權清單，只有需要詢問時才下載；政策只下載目前語言，跟面板一起下載
+const ConsentGate = lazy(() => Promise.all([import('../components/ConsentGate'), preloadPrivacyPolicy(i18n.resolvedLanguage ?? 'zh-TW').catch(() => {})]).then(([m]) => m))
 
 /** 精簡版導覽：只有行事曆、記帳本與設定 */
 export const NAV = [
@@ -49,8 +51,26 @@ export function Layout() {
 function AppShell() {
   const { t } = useTranslation()
   const [searchOpen, setSearchOpen] = useState(false)
+  // 搜尋面板第一次打開才下載與掛上；之後保持掛著（選到結果後由它開啟編輯對話框）
+  const [searchMounted, setSearchMounted] = useState(false)
+  const openSearch = (open: boolean) => {
+    if (open) setSearchMounted(true)
+    setSearchOpen(open)
+  }
   useCloudSyncCoordinator()
   useEffect(() => prefetchPages(), [])
+  // ⌘K／Ctrl+K：開關全域搜尋（快捷鍵放在這裡，面板本身用到時才下載）
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearchMounted(true)
+        setSearchOpen((o) => !o)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
   return (
@@ -60,7 +80,10 @@ function AppShell() {
         <BrandLogo name={t('app.name')} className="px-2.5 pb-6" />
         <button
           type="button"
-          onClick={() => setSearchOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={searchOpen}
+          aria-keyshortcuts="Meta+K Control+K"
+          onClick={() => openSearch(true)}
           className="mb-4 flex items-center gap-2 rounded-(--radius-control) border border-line bg-oat px-3 py-2 text-left text-xs text-muted hover:border-sage"
         >
           <Icon name="search" className="text-sage" />
@@ -90,14 +113,20 @@ function AppShell() {
         <button
           type="button"
           aria-label={t('search.button')}
-          onClick={() => setSearchOpen(true)}
-          className="float-right mt-1 grid size-9 place-items-center rounded-full border border-line bg-paper text-sage shadow-soft min-[681px]:hidden"
+          aria-haspopup="dialog"
+          aria-expanded={searchOpen}
+          onClick={() => openSearch(true)}
+          className="touch-hit float-right mt-1 grid size-9 place-items-center rounded-full border border-line bg-paper text-sage shadow-soft min-[681px]:hidden"
         >
           <Icon name="search" className="size-[1.7em]" />
         </button>
         <Outlet />
       </main>
-      <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
+      {searchMounted && (
+        <LazyMount>
+          <CommandPalette open={searchOpen} onOpenChange={openSearch} />
+        </LazyMount>
+      )}
       <GlobalToast />
 
       <nav aria-label={t('nav.main')} className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-paper px-3 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_#29483a08] min-[681px]:hidden">

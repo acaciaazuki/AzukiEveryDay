@@ -78,7 +78,9 @@
     "delete": "削除",
     "edit": "編集",
     "save": "保存",
-    "undo": "元に戻す"
+    "undo": "元に戻す",
+    "editItem": "「{{name}}」を編集",
+    "deleteItem": "「{{name}}」を削除"
   },
   "consent": {
     "agree": "同意して利用を開始",
@@ -169,6 +171,29 @@
     "vacation": "旅行・バカンス",
     "wake": "起床",
     "work": "仕事"
+  },
+  "categoryIcons": {
+    "stocks": "株式",
+    "loan": "ローン",
+    "insurance": "保険",
+    "education": "教育",
+    "clothing": "衣服",
+    "food": "食費",
+    "cafe": "カフェ",
+    "drinks": "飲み物",
+    "dessert": "デザート",
+    "transport": "交通",
+    "housing": "住居",
+    "leisure": "レジャー",
+    "health": "医療・健康",
+    "celebrate": "お祝い",
+    "book": "書籍",
+    "flight": "航空券・旅行",
+    "shopping": "買い物",
+    "card": "クレジットカード",
+    "receipt": "レシート",
+    "box": "荷物",
+    "tag": "タグ"
   },
   "ledger": {
     "add": "収支を追加",

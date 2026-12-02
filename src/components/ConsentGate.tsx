@@ -8,6 +8,7 @@ import { BrandMark } from './BrandMark'
 import { Button } from './Button'
 import { LicensesContent } from './LicensesDialog'
 import { PrivacyPolicy } from './PrivacyPolicy'
+import { onRadioGroupKeyDown, radioTabIndex } from './radioGroup'
 
 /**
  * 使用條款同意面板：第一次使用、或隱私權政策／第三方授權清單改版時顯示。
@@ -45,15 +46,15 @@ export default function ConsentGate() {
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="consent-title" aria-describedby="consent-intro" className="fixed inset-0 z-50 flex justify-center bg-oat min-[681px]:items-center min-[681px]:p-6">
-      <div className="flex h-dvh w-full max-w-[760px] flex-col bg-paper min-[681px]:h-auto min-[681px]:max-h-[calc(100dvh-48px)] min-[681px]:rounded-(--radius-card) min-[681px]:shadow-card">
+      <div className="flex h-dvh w-full max-w-[760px] flex-col bg-paper min-[681px]:h-auto min-[681px]:max-h-[calc(100vh-48px)] min-[681px]:supports-[height:1dvh]:max-h-[calc(100dvh-48px)] min-[681px]:rounded-(--radius-card) min-[681px]:shadow-card">
         <header className="grid gap-2 border-b border-line px-5 pt-[calc(14px+env(safe-area-inset-top))] pb-3 min-[681px]:px-6 min-[681px]:pt-5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <span className="flex items-center gap-2 font-extrabold tracking-tight">
               <BrandMark className="size-8" />
               {t('app.name')}
             </span>
-            <div role="radiogroup" aria-label={t('consent.language')} className="ml-auto flex flex-wrap justify-end gap-1">
-              {LANGUAGES.map((l) => {
+            <div role="radiogroup" aria-label={t('consent.language')} onKeyDown={onRadioGroupKeyDown} className="ml-auto flex flex-wrap justify-end gap-1">
+              {LANGUAGES.map((l, i) => {
                 const on = i18n.resolvedLanguage === l.code
                 return (
                   <button
@@ -61,8 +62,9 @@ export default function ConsentGate() {
                     type="button"
                     role="radio"
                     aria-checked={on}
+                    tabIndex={radioTabIndex(on, i, LANGUAGES.some((x) => x.code === i18n.resolvedLanguage))}
                     onClick={() => void i18n.changeLanguage(l.code)}
-                    className={`min-h-8 rounded-full border px-2.5 text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap transition-colors ${on ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-paper text-muted hover:bg-oat'}`}
+                    className={`touch-hit min-h-8 rounded-full border px-2.5 text-[length:calc(11px*var(--fs))] font-bold whitespace-nowrap transition-colors ${on ? 'border-sage bg-sage-light text-sage-dark' : 'border-line bg-paper text-muted hover:bg-oat'}`}
                   >
                     {l.label}
                   </button>

@@ -5,13 +5,13 @@ import { Button } from '../components/Button'
 import { LicensesLink } from '../components/LicensesLink'
 import { PageHead } from '../components/PageHead'
 import { PrivacyLink } from '../components/PrivacyLink'
-import { BackupPanel, card, DeleteDataPanel, SyncPanel } from '../components/SettingsPanels'
+import { onRadioGroupKeyDown, radioTabIndex } from '../components/radioGroup'
+import { BackupPanel, card, DeleteDataPanel } from '../components/SettingsPanels'
+import { SyncPanel } from '../components/SyncPanel'
 import { CURRENCIES } from '../core/defaults'
 import { currencyName } from '../core/format'
 import { HOLIDAY_COUNTRIES } from '../core/holidays'
 import { buildOwnBusySlotTitleMap } from '../core/busyProjection'
-import { buildSafeIcsFileName, exportPersonalCalendarToIcs, exportSharedSpaceToIcs } from '../core/ics'
-import { migrateToV2 } from '../core/migrate'
 import type { UserSettings } from '../core/schema'
 import { LANGUAGES } from '../i18n'
 import { useBackupStore } from '../store/useBackupStore'
@@ -44,7 +44,9 @@ export function SettingsPage() {
 
   const exportJson = () => downloadJson(usePersonalStore.getState().data, backupFileName())
 
-  const exportIcs = () => {
+  // .ics 產生器與舊版資料轉換只有按下匯出／匯入時才下載
+  const exportIcs = async () => {
+    const { buildSafeIcsFileName, exportPersonalCalendarToIcs, exportSharedSpaceToIcs } = await import('../core/ics')
     const today = new Date().toISOString().slice(0, 10)
     const tz = localTimeZone()
     if (icsSource === 'personal') {
@@ -71,6 +73,7 @@ export function SettingsPage() {
   const importJson = async (file: File) => {
     if (!window.confirm(t('settings.importConfirm'))) return
     try {
+      const { migrateToV2 } = await import('../core/migrate')
       const data = migrateToV2(JSON.parse(await file.text()))
       await useBackupStore.getState().backupNow('beforeImport')
       // 保留目前已加入的共享空間（匯入檔裡的連結可能屬於別的帳號）
@@ -94,12 +97,13 @@ export function SettingsPage() {
           <h2 className="font-bold">{t('settings.preferences')}</h2>
           <div className="grid gap-1.5">
             <span className="text-xs font-semibold text-muted">{t('settings.language')}</span>
-            <div role="radiogroup" aria-label={t('settings.language')} className="flex flex-wrap gap-2">
-              {LANGUAGES.map((l) => (
+            <div role="radiogroup" aria-label={t('settings.language')} onKeyDown={onRadioGroupKeyDown} className="flex flex-wrap gap-2">
+              {LANGUAGES.map((l, i) => (
                 <Button
                   key={l.code}
                   role="radio"
                   aria-checked={lng === l.code}
+                  tabIndex={radioTabIndex(lng === l.code, i, LANGUAGES.some((x) => x.code === lng))}
                   variant={lng === l.code ? 'primary' : 'ghost'}
                   onClick={() => {
                     void i18n.changeLanguage(l.code)
@@ -196,7 +200,7 @@ export function SettingsPage() {
               </label>
             )}
             <div>
-              <Button variant="ghost" onClick={exportIcs}>
+              <Button variant="ghost" onClick={() => void exportIcs().catch((e: unknown) => console.error('匯出 .ics 失敗', e))}>
                 {t('settings.exportIcs')}
               </Button>
             </div>

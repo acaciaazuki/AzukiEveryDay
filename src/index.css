@@ -97,3 +97,74 @@
     font-size: max(16px, calc(0.875rem * var(--fs))) !important;
   }
 }
+
+/*
+ * 觸控熱區：小圖示按鈕（上一個／下一個、時間選擇、色票、空間設定齒輪等）外觀維持原本精緻的大小，
+ * 在觸控裝置上用透明的偽元素把可點範圍往外延伸到至少 44×44px（Apple／WCAG 建議）。
+ * 只在 pointer: coarse 生效，滑鼠操作的桌機版完全不受影響。
+ */
+@utility touch-hit {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}
+
+@layer base {
+  /* 點按不等雙擊縮放判定（少掉約 300ms 延遲），也避免連點按鈕時畫面被放大 */
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary,
+  [role='button'],
+  [role='radio'],
+  [role='switch'],
+  [role='option'],
+  [role='gridcell'] {
+    touch-action: manipulation;
+  }
+  /* 對話框與捲動區捲到底時不帶動後面整頁，也不會觸發手機瀏覽器的下拉重新整理 */
+  [role='dialog'],
+  [role='listbox'] {
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* 不支援 dvh 的舊瀏覽器退回 vh（Tailwind 的 *-dvh 只輸出 dvh） */
+@supports not (height: 1dvh) {
+  .min-h-dvh {
+    min-height: 100vh;
+  }
+  .h-dvh {
+    height: 100vh;
+  }
+}
+
+/*
+ * 系統設定「減少動態效果」：關掉非必要的動畫與過渡（相思樹擺動、按鈕顏色漸變、平滑捲動等），
+ * 載入進度條另外在上面改成靜止的整條。
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/AcaciaIcons'
-import { BatchEventsDialog } from '../components/BatchEventsDialog'
 import { Button } from '../components/Button'
-import { EventDialog, type EventTarget } from '../components/EventDialog'
+import type { EventTarget } from '../components/EventDialog'
 import { EventIconArt } from '../components/EventIcon'
 import { PageHead } from '../components/PageHead'
+import { onRadioGroupKeyDown, radioTabIndex } from '../components/radioGroup'
 import { joinSpace } from '../components/joinSpace'
-import { CreateSpaceDialog, SpaceSettingsDialog } from '../components/SpaceDialogs'
-import { TrashDrawer } from '../components/TrashDrawer'
+import { BatchEventsDialog, CreateSpaceDialog, EventDialog, LazyMount, SpaceSettingsDialog, TrashDrawer } from '../components/lazyDialogs'
 import { addDays, toLocalISO } from '../core/date'
 import { dayLabel, monthCells, monthLabel, shiftMonth, timelineSpan, weekdayNames } from '../core/calendar'
 import { buildCalendarItems, itemsOnDate, type CalendarItem } from '../core/calendarItems'
@@ -88,13 +87,14 @@ export function CalendarPage() {
         title={t('calendar.title')}
         actions={
           <>
-            <div role="radiogroup" aria-label={t('calendar.view')} className="flex rounded-(--radius-control) border border-line bg-paper p-0.5">
-              {(['month', 'day'] as const).map((v) => (
+            <div role="radiogroup" aria-label={t('calendar.view')} onKeyDown={onRadioGroupKeyDown} className="flex rounded-(--radius-control) border border-line bg-paper p-0.5">
+              {(['month', 'day'] as const).map((v, i) => (
                 <button
                   key={v}
                   type="button"
                   role="radio"
                   aria-checked={view === v}
+                  tabIndex={radioTabIndex(view === v, i, true)}
                   onClick={() => setView(v)}
                   className={`rounded-[8px] px-3 py-2 text-xs font-bold ${view === v ? 'bg-sage-light text-sage-dark' : 'text-muted'}`}
                 >
@@ -102,14 +102,14 @@ export function CalendarPage() {
                 </button>
               ))}
             </div>
-            <Button variant="ghost" size="page" onClick={() => setTrashOpen(true)}>
+            <Button variant="ghost" size="page" aria-haspopup="dialog" aria-expanded={trashOpen} onClick={() => setTrashOpen(true)}>
               {t('trash.button')}
               {trashCount > 0 && <span className="ml-1.5 rounded-full bg-oat px-1.5 text-[length:calc(10px*var(--fs))]">{trashCount}</span>}
             </Button>
-            <Button variant="ghost" size="page" onClick={() => setBatch(true)}>
+            <Button variant="ghost" size="page" aria-haspopup="dialog" aria-expanded={batch} onClick={() => setBatch(true)}>
               {t('batch.button')}
             </Button>
-            <Button size="page" onClick={() => setEditing({ target: addTarget, event: null, date: selected })}>
+            <Button size="page" aria-haspopup="dialog" onClick={() => setEditing({ target: addTarget, event: null, date: selected })}>
               {t('event.addButton')}
             </Button>
           </>
@@ -136,7 +136,14 @@ export function CalendarPage() {
                   <span className={`truncate ${gone ? 'text-muted line-through' : ''}`}>{ref.localAlias || space?.name || t('spaces.loading')}</span>
                   {ref.projectBusySlots && <Icon name="clock" className="shrink-0 text-muted" title={t('spaces.busyOn')} />}
                 </label>
-                <button type="button" aria-label={t('spaces.settingsOf', { name: ref.localAlias || space?.name || '' })} onClick={() => setSpaceSettings(ref.spaceId)} className="grid size-7 place-items-center rounded-full text-muted hover:bg-sage-light">
+                <button
+                  type="button"
+                  aria-label={t('spaces.settingsOf', { name: ref.localAlias || space?.name || '' })}
+                  aria-haspopup="dialog"
+                  aria-expanded={spaceSettings === ref.spaceId}
+                  onClick={() => setSpaceSettings(ref.spaceId)}
+                  className="touch-hit grid size-7 place-items-center rounded-full text-muted hover:bg-sage-light"
+                >
                   <Icon name="settings" />
                 </button>
               </div>
@@ -164,14 +171,14 @@ export function CalendarPage() {
               {view === 'month' ? monthLabel(ym.year, ym.month, lng) : dayLabel(selected, lng)}
             </h2>
             <div className="flex items-center gap-1.5">
-              <button type="button" aria-label={t('calendar.prev')} onClick={() => shift(-1)} className="grid size-8 place-items-center rounded-full border border-line hover:bg-sage-light">
-                ‹
+              <button type="button" aria-label={t('calendar.prev')} onClick={() => shift(-1)} className="touch-hit grid size-8 place-items-center rounded-full border border-line hover:bg-sage-light">
+                <span aria-hidden>‹</span>
               </button>
-              <button type="button" onClick={() => select(today)} className="h-8 rounded-full border border-line px-3 text-[length:calc(11px*var(--fs))] font-bold hover:bg-sage-light">
+              <button type="button" onClick={() => select(today)} className="touch-hit h-8 rounded-full border border-line px-3 text-[length:calc(11px*var(--fs))] font-bold hover:bg-sage-light">
                 {t('calendar.today')}
               </button>
-              <button type="button" aria-label={t('calendar.next')} onClick={() => shift(1)} className="grid size-8 place-items-center rounded-full border border-line hover:bg-sage-light">
-                ›
+              <button type="button" aria-label={t('calendar.next')} onClick={() => shift(1)} className="touch-hit grid size-8 place-items-center rounded-full border border-line hover:bg-sage-light">
+                <span aria-hidden>›</span>
               </button>
             </div>
           </div>
@@ -225,11 +232,13 @@ export function CalendarPage() {
         </section>
       </div>
 
-      {editing && <EventDialog target={editing.target} event={editing.event} date={editing.date} onClose={() => setEditing(null)} />}
-      {batch && <BatchEventsDialog target={addTarget} initialDate={selected} onClose={() => setBatch(false)} />}
-      <TrashDrawer open={trashOpen} onOpenChange={setTrashOpen} />
-      {creatingSpace && <CreateSpaceDialog onClose={() => setCreatingSpace(false)} />}
-      {spaceSettings && <SpaceSettingsDialog spaceId={spaceSettings} onClose={() => setSpaceSettings(null)} />}
+      <LazyMount>
+        {editing && <EventDialog target={editing.target} event={editing.event} date={editing.date} onClose={() => setEditing(null)} />}
+        {batch && <BatchEventsDialog target={addTarget} initialDate={selected} onClose={() => setBatch(false)} />}
+        {trashOpen && <TrashDrawer open onOpenChange={setTrashOpen} />}
+        {creatingSpace && <CreateSpaceDialog onClose={() => setCreatingSpace(false)} />}
+        {spaceSettings && <SpaceSettingsDialog spaceId={spaceSettings} onClose={() => setSpaceSettings(null)} />}
+      </LazyMount>
     </div>
   )
 }
@@ -287,7 +296,7 @@ function DayAgenda({ date, items, label, onOpen, onAdd, iconOf, holidays }: { da
           {dayLabel(date, i18n.resolvedLanguage)}
           {holidays.length > 0 && <span className="ml-2 text-xs font-semibold text-[#b2552f]">{holidays.join('・')}</span>}
         </h3>
-        <button type="button" onClick={onAdd} className="text-xs font-bold text-sage-dark hover:underline">
+        <button type="button" aria-haspopup="dialog" onClick={onAdd} className="touch-hit text-xs font-bold text-sage-dark hover:underline">
           {t('event.addOnDay')}
         </button>
       </div>

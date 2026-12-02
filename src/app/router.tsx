@@ -22,7 +22,7 @@ export const router = createBrowserRouter([
       { index: true, Component: CalendarPage },
       { path: 'ledger', lazy: page(pages.ledger) },
       { path: 'settings', lazy: page(pages.settings) },
-      { path: 'privacy', lazy: async () => ({ Component: (await import('../pages/PrivacyPage')).PrivacyPage }) },
+      { path: 'privacy', lazy: page(pages.privacy) },
     ],
   },
 ])

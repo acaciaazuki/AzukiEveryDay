@@ -118,6 +118,8 @@ export function SpaceSettingsDialog({ spaceId, onClose }: { spaceId: string; onC
           <div className="flex gap-2">
             <input
               type="email"
+              inputMode="email"
+              autoComplete="email"
               value={email}
               aria-label={t('spaces.email')}
               placeholder="name@gmail.com"

@@ -44,14 +44,16 @@ describe('隱私權政策', () => {
   it('韓文介面顯示英文版並附上說明', async () => {
     await i18n.changeLanguage('ko')
     render(<PrivacyDialog open onOpenChange={() => {}} />)
-    const dialog = screen.getByRole('dialog', { name: 'Privacy Policy' })
+    // 政策全文只下載目前語言，下載完標題與內容才換成該語言版本
+    const dialog = await screen.findByRole('dialog', { name: 'Privacy Policy' }, { timeout: 3000 })
     expect(within(dialog).getByText(/officially provided in Traditional Chinese, Japanese, and English/)).toBeInTheDocument()
   })
 
   it('依介面語言切換成英文', async () => {
     await i18n.changeLanguage('en')
     render(<PrivacyDialog open onOpenChange={() => {}} />)
-    const dialog = screen.getByRole('dialog', { name: 'Privacy Policy' })
+    // 政策全文只下載目前語言，下載完標題與內容才換成該語言版本
+    const dialog = await screen.findByRole('dialog', { name: 'Privacy Policy' }, { timeout: 3000 })
     expect(within(dialog).getAllByText(/Data Not Collected/).length).toBeGreaterThan(0)
     expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument()
   })

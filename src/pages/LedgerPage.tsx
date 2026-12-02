@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/AcaciaIcons'
 import { Button } from '../components/Button'
-import { CategoryManagerDialog, LedgerEntryDialog } from '../components/LedgerDialogs'
+import { CategoryManagerDialog, LazyMount, LedgerEntryDialog } from '../components/lazyDialogs'
 import { PageHead } from '../components/PageHead'
 import { paletteOf } from '../core/colors'
 import { toLocalISO } from '../core/date'
@@ -43,10 +43,10 @@ export function LedgerPage() {
         title={t('ledger.title')}
         actions={
           <>
-            <Button variant="ghost" size="page" onClick={() => setManaging(true)}>
+            <Button variant="ghost" size="page" aria-haspopup="dialog" aria-expanded={managing} onClick={() => setManaging(true)}>
               {t('ledger.categories')}
             </Button>
-            <Button size="page" onClick={() => setEditing({ entry: null })}>
+            <Button size="page" aria-haspopup="dialog" onClick={() => setEditing({ entry: null })}>
               {t('ledger.addButton')}
             </Button>
           </>
@@ -62,14 +62,14 @@ export function LedgerPage() {
             <p className="text-xs text-muted">{t('ledger.cycleHelp', { day: cycleDay, days: cycle.totalDays })}</p>
           </div>
           <div className="flex items-center gap-1.5">
-            <button type="button" aria-label={t('ledger.prevCycle')} onClick={() => setOffset(offset - 1)} className="grid size-8 place-items-center rounded-full border border-line hover:bg-sage-light">
-              ‹
+            <button type="button" aria-label={t('ledger.prevCycle')} onClick={() => setOffset(offset - 1)} className="touch-hit grid size-8 place-items-center rounded-full border border-line hover:bg-sage-light">
+              <span aria-hidden>‹</span>
             </button>
-            <button type="button" onClick={() => setOffset(0)} className="h-8 rounded-full border border-line px-3 text-[length:calc(11px*var(--fs))] font-bold hover:bg-sage-light">
+            <button type="button" onClick={() => setOffset(0)} className="touch-hit h-8 rounded-full border border-line px-3 text-[length:calc(11px*var(--fs))] font-bold hover:bg-sage-light">
               {t('ledger.thisCycle')}
             </button>
-            <button type="button" aria-label={t('ledger.nextCycle')} onClick={() => setOffset(offset + 1)} className="grid size-8 place-items-center rounded-full border border-line hover:bg-sage-light">
-              ›
+            <button type="button" aria-label={t('ledger.nextCycle')} onClick={() => setOffset(offset + 1)} className="touch-hit grid size-8 place-items-center rounded-full border border-line hover:bg-sage-light">
+              <span aria-hidden>›</span>
             </button>
             {currencies.length > 1 && (
               <select aria-label={t('ledger.currency')} value={activeCurrency} onChange={(e) => setCurrency(e.target.value)} className="h-8 rounded-full border border-line bg-paper px-2 text-xs font-bold">
@@ -110,7 +110,7 @@ export function LedgerPage() {
               const p = paletteOf(c.color)
               return (
                 <li key={e.id}>
-                  <button type="button" onClick={() => setEditing({ entry: e })} className="flex w-full items-center gap-3 rounded-(--radius-control) px-3 py-2 text-left hover:bg-oat">
+                  <button type="button" aria-haspopup="dialog" onClick={() => setEditing({ entry: e })} className="flex w-full items-center gap-3 rounded-(--radius-control) px-3 py-2 text-left hover:bg-oat">
                     <span className="grid size-9 shrink-0 place-items-center rounded-full" style={{ background: p.bg, color: p.fg }}>
                       <Icon name={c.icon} size={22} />
                     </span>
@@ -132,8 +132,10 @@ export function LedgerPage() {
         )}
       </section>
 
-      {editing && <LedgerEntryDialog entry={editing.entry} date={cycle.startDate <= today && today <= cycle.endDate ? today : cycle.startDate} onClose={() => setEditing(null)} />}
-      {managing && <CategoryManagerDialog onClose={() => setManaging(false)} />}
+      <LazyMount>
+        {editing && <LedgerEntryDialog entry={editing.entry} date={cycle.startDate <= today && today <= cycle.endDate ? today : cycle.startDate} onClose={() => setEditing(null)} />}
+        {managing && <CategoryManagerDialog onClose={() => setManaging(false)} />}
+      </LazyMount>
     </div>
   )
 }

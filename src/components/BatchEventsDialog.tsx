@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { monthCells, shiftMonth, weekdayNames } from '../core/calendar'
+import { dayLabel, monthCells, shiftMonth, weekdayNames } from '../core/calendar'
 import { usePersonalStore } from '../store/usePersonalStore'
 import { useSpacesStore } from '../store/useSpacesStore'
 import { showToast } from '../store/useToastStore'
@@ -64,6 +64,7 @@ export function BatchEventsDialog({ target, initialDate, onClose }: { target: Ev
                 key={d}
                 type="button"
                 aria-pressed={dates.includes(d)}
+                aria-label={dayLabel(d, i18n.resolvedLanguage)}
                 onClick={() => toggle(d)}
                 className={`rounded-full py-1.5 font-semibold ${dates.includes(d) ? 'bg-sage text-white' : 'hover:bg-sage-light'}`}
               >

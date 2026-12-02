@@ -2,7 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { backupFileName, downloadJson } from '../adapters/downloadJson'
-import { getSupportEmail } from '../pages/privacy/policy'
+import { getSupportEmail } from '../pages/privacy/supportEmail'
 import { usePersonalStore } from '../store/usePersonalStore'
 
 /** 支援信箱（可用 VITE_SUPPORT_EMAIL 覆寫） */

@@ -78,7 +78,9 @@
     "delete": "Löschen",
     "edit": "Bearbeiten",
     "save": "Speichern",
-    "undo": "Rückgängig"
+    "undo": "Rückgängig",
+    "editItem": "„{{name}}“ bearbeiten",
+    "deleteItem": "„{{name}}“ löschen"
   },
   "consent": {
     "agree": "Zustimmen und loslegen",
@@ -169,6 +171,29 @@
     "vacation": "Urlaub",
     "wake": "Aufstehen",
     "work": "Arbeit"
+  },
+  "categoryIcons": {
+    "stocks": "Aktien",
+    "loan": "Kredit",
+    "insurance": "Versicherung",
+    "education": "Bildung",
+    "clothing": "Kleidung",
+    "food": "Essen",
+    "cafe": "Café",
+    "drinks": "Getränke",
+    "dessert": "Dessert",
+    "transport": "Verkehr",
+    "housing": "Wohnen",
+    "leisure": "Freizeit",
+    "health": "Gesundheit",
+    "celebrate": "Feier",
+    "book": "Bücher",
+    "flight": "Flüge & Reisen",
+    "shopping": "Einkaufen",
+    "card": "Kreditkarte",
+    "receipt": "Beleg",
+    "box": "Paket",
+    "tag": "Etikett"
   },
   "ledger": {
     "add": "Neuer Eintrag",
