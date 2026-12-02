@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../components/AcaciaIcons'
 import { Button } from '../components/Button'
-import { CategoryManagerDialog, LazyMount, LedgerEntryDialog } from '../components/lazyDialogs'
+import { CategoryManagerDialog, LedgerEntryDialog } from '../components/lazyDialogs'
 import { PageHead } from '../components/PageHead'
 import { paletteOf } from '../core/colors'
 import { toLocalISO } from '../core/date'
@@ -132,10 +132,8 @@ export function LedgerPage() {
         )}
       </section>
 
-      <LazyMount>
-        {editing && <LedgerEntryDialog entry={editing.entry} date={cycle.startDate <= today && today <= cycle.endDate ? today : cycle.startDate} onClose={() => setEditing(null)} />}
-        {managing && <CategoryManagerDialog onClose={() => setManaging(false)} />}
-      </LazyMount>
+      {editing && <LedgerEntryDialog entry={editing.entry} date={cycle.startDate <= today && today <= cycle.endDate ? today : cycle.startDate} onClose={() => setEditing(null)} />}
+      {managing && <CategoryManagerDialog onClose={() => setManaging(false)} />}
     </div>
   )
 }

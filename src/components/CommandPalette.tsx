@@ -8,9 +8,9 @@ import { useCategories } from '../hooks/useCategories'
 import { usePersonalStore } from '../store/usePersonalStore'
 import { useSpacesStore } from '../store/useSpacesStore'
 import { Icon } from './AcaciaIcons'
-import { useReturnFocus } from './dialogA11y'
+import { returnFocusOnClose } from './dialogA11y'
 import type { EventTarget } from './EventDialog'
-import { EventDialog, LazyMount, LedgerEntryDialog } from './lazyDialogs'
+import { EventDialog, LedgerEntryDialog } from './lazyDialogs'
 
 type Opened = { kind: 'event'; target: EventTarget; hit: Extract<SearchHit, { kind: 'event' | 'shared' }> } | { kind: 'ledger'; hit: Extract<SearchHit, { kind: 'ledger' }> }
 
@@ -27,7 +27,6 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
   const joined = usePersonalStore((s) => s.data.joinedSpaces)
   const spaces = useSpacesStore((s) => s.spaces)
   const { info } = useCategories()
-  const returnFocus = useReturnFocus()
 
   const hits = useMemo(
     () =>
@@ -56,7 +55,7 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
       <RD.Root open={open} onOpenChange={onOpenChange}>
         <RD.Portal>
           <RD.Overlay className="fixed inset-0 z-40 bg-[#26363355] backdrop-blur-[2px]" />
-          <RD.Content aria-describedby={undefined} onOpenAutoFocus={returnFocus.onOpenAutoFocus} onCloseAutoFocus={returnFocus.onCloseAutoFocus} className="fixed top-[10vh] left-1/2 supports-[height:1dvh]:top-[10dvh] z-50 w-[min(620px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-(--radius-card) bg-paper shadow-card">
+          <RD.Content aria-describedby={undefined} onCloseAutoFocus={returnFocusOnClose} className="fixed top-[10vh] left-1/2 supports-[height:1dvh]:top-[10dvh] z-50 w-[min(620px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-(--radius-card) bg-paper shadow-card">
             <RD.Title className="sr-only">{t('search.title')}</RD.Title>
             <Command label={t('search.title')} shouldFilter={false} loop>
               <div className="flex items-center gap-1 border-b border-line px-4">
@@ -86,10 +85,8 @@ export default function CommandPalette({ open, onOpenChange }: { open: boolean; 
           </RD.Content>
         </RD.Portal>
       </RD.Root>
-      <LazyMount>
-        {opened?.kind === 'event' && <EventDialog target={opened.target} event={opened.hit.event} date={opened.hit.date} onClose={() => setOpened(null)} />}
-        {opened?.kind === 'ledger' && <LedgerEntryDialog entry={opened.hit.entry} date={opened.hit.date} onClose={() => setOpened(null)} />}
-      </LazyMount>
+      {opened?.kind === 'event' && <EventDialog target={opened.target} event={opened.hit.event} date={opened.hit.date} onClose={() => setOpened(null)} />}
+      {opened?.kind === 'ledger' && <LedgerEntryDialog entry={opened.hit.entry} date={opened.hit.date} onClose={() => setOpened(null)} />}
     </>
   )
 }

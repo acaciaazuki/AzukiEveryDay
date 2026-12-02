@@ -1,6 +1,6 @@
 import * as RD from '@radix-ui/react-dialog'
 import { useRef, type ReactNode } from 'react'
-import { escapeBelongsToInnerPopup, useReturnFocus } from './dialogA11y'
+import { escapeBelongsToInnerPopup, returnFocusOnClose } from './dialogA11y'
 
 /**
  * 站內共用對話框（Radix Dialog）：
@@ -24,7 +24,6 @@ export function Dialog({
   wide?: boolean
 }) {
   const contentRef = useRef<HTMLDivElement>(null)
-  const returnFocus = useReturnFocus()
   return (
     <RD.Root open={open} onOpenChange={onOpenChange}>
       <RD.Portal>
@@ -33,8 +32,7 @@ export function Dialog({
           aria-describedby={undefined}
           ref={contentRef}
           data-dialog
-          onOpenAutoFocus={returnFocus.onOpenAutoFocus}
-          onCloseAutoFocus={returnFocus.onCloseAutoFocus}
+          onCloseAutoFocus={returnFocusOnClose}
           onEscapeKeyDown={(e) => {
             if (escapeBelongsToInnerPopup(e.target, contentRef.current)) e.preventDefault()
           }}

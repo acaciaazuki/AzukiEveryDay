@@ -1,3 +1,4 @@
+import { DIALOG_PRELOADS } from '../components/lazyDialogs'
 import i18n from '../i18n'
 import { preloadPrivacyPolicy } from '../pages/privacy/policyLoader'
 
@@ -9,18 +10,8 @@ export const pages = {
   privacy: () => Promise.all([import('../pages/PrivacyPage'), preloadPrivacyPolicy(i18n.resolvedLanguage ?? 'zh-TW')]).then(([m]) => m.PrivacyPage),
 }
 
-/** 按了才出現的對話框與 ⌘K 搜尋面板（components/lazyDialogs.tsx 使用） */
-export const dialogChunks = {
-  event: () => import('../components/EventDialog'),
-  batch: () => import('../components/BatchEventsDialog'),
-  trash: () => import('../components/TrashDrawer'),
-  spaces: () => import('../components/SpaceDialogs'),
-  ledger: () => import('../components/LedgerDialogs'),
-  commandPalette: () => import('../components/CommandPalette'),
-}
-
-/** 閒置時先下載的順序：常用頁面在前，其次是常開的對話框與搜尋面板 */
-const IDLE_QUEUE: (() => Promise<unknown>)[] = [pages.ledger, pages.settings, dialogChunks.event, dialogChunks.commandPalette, dialogChunks.ledger, dialogChunks.trash, dialogChunks.batch, dialogChunks.spaces]
+/** 閒置時先下載的順序：常用頁面在前，其次是常開的對話框與搜尋面板（components/lazyDialogs.tsx） */
+const IDLE_QUEUE: (() => Promise<unknown>)[] = [pages.ledger, pages.settings, ...DIALOG_PRELOADS]
 
 let prefetched = false
 /**

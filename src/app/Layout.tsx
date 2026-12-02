@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { NavLink, Outlet, useNavigation } from 'react-router'
 import { Icon } from '../components/AcaciaIcons'
 import { BootSplash, BrandLogo } from '../components/BrandMark'
-import { CommandPalette, LazyMount } from '../components/lazyDialogs'
+import { CommandPalette } from '../components/lazyDialogs'
 import { GlobalToast } from '../components/GlobalToast'
 import { LicensesLink } from '../components/LicensesLink'
 import { PrivacyLink } from '../components/PrivacyLink'
@@ -122,11 +122,7 @@ function AppShell() {
         </button>
         <Outlet />
       </main>
-      {searchMounted && (
-        <LazyMount>
-          <CommandPalette open={searchOpen} onOpenChange={openSearch} />
-        </LazyMount>
-      )}
+      {searchMounted && <CommandPalette open={searchOpen} onOpenChange={openSearch} />}
       <GlobalToast />
 
       <nav aria-label={t('nav.main')} className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-line bg-paper px-3 pt-2 pb-[calc(8px+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_#29483a08] min-[681px]:hidden">

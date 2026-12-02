@@ -7,7 +7,7 @@ import { EventIconArt } from '../components/EventIcon'
 import { PageHead } from '../components/PageHead'
 import { onRadioGroupKeyDown, radioTabIndex } from '../components/radioGroup'
 import { joinSpace } from '../components/joinSpace'
-import { BatchEventsDialog, CreateSpaceDialog, EventDialog, LazyMount, SpaceSettingsDialog, TrashDrawer } from '../components/lazyDialogs'
+import { BatchEventsDialog, CreateSpaceDialog, EventDialog, SpaceSettingsDialog, TrashDrawer } from '../components/lazyDialogs'
 import { addDays, toLocalISO } from '../core/date'
 import { dayLabel, monthCells, monthLabel, shiftMonth, timelineSpan, weekdayNames } from '../core/calendar'
 import { buildCalendarItems, itemsOnDate, type CalendarItem } from '../core/calendarItems'
@@ -232,13 +232,11 @@ export function CalendarPage() {
         </section>
       </div>
 
-      <LazyMount>
-        {editing && <EventDialog target={editing.target} event={editing.event} date={editing.date} onClose={() => setEditing(null)} />}
-        {batch && <BatchEventsDialog target={addTarget} initialDate={selected} onClose={() => setBatch(false)} />}
-        {trashOpen && <TrashDrawer open onOpenChange={setTrashOpen} />}
-        {creatingSpace && <CreateSpaceDialog onClose={() => setCreatingSpace(false)} />}
-        {spaceSettings && <SpaceSettingsDialog spaceId={spaceSettings} onClose={() => setSpaceSettings(null)} />}
-      </LazyMount>
+      {editing && <EventDialog target={editing.target} event={editing.event} date={editing.date} onClose={() => setEditing(null)} />}
+      {batch && <BatchEventsDialog target={addTarget} initialDate={selected} onClose={() => setBatch(false)} />}
+      {trashOpen && <TrashDrawer open onOpenChange={setTrashOpen} />}
+      {creatingSpace && <CreateSpaceDialog onClose={() => setCreatingSpace(false)} />}
+      {spaceSettings && <SpaceSettingsDialog spaceId={spaceSettings} onClose={() => setSpaceSettings(null)} />}
     </div>
   )
 }

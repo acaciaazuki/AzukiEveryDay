@@ -85,6 +85,36 @@ describe('對話框鍵盤操作', () => {
     await waitFor(() => expect(document.activeElement).toBe(trigger))
   })
 
+  it('對話框裡的欄位有 autoFocus 時，關閉後焦點仍回到原本的按鈕', async () => {
+    function AutoFocusDemo() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            新增
+          </button>
+          {open && (
+            <Dialog open onOpenChange={setOpen} title="有自動聚焦欄位">
+              <label>
+                標題
+                <input autoFocus />
+              </label>
+            </Dialog>
+          )}
+        </>
+      )
+    }
+    render(<AutoFocusDemo />)
+    const trigger = screen.getByRole('button', { name: '新增' })
+    act(() => trigger.focus())
+    fireEvent.click(trigger)
+    const dialog = await screen.findByRole('dialog', { name: '有自動聚焦欄位' })
+    expect(document.activeElement).toBe(within(dialog).getByRole('textbox', { name: '標題' }))
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
+  })
+
   it('下拉選單展開時按 Esc 只收選單，對話框保持開著', async () => {
     render(<DialogDemo />)
     fireEvent.click(screen.getByRole('button', { name: '開啟' }))
