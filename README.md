@@ -164,6 +164,10 @@ src/
 
 網頁版之外，同一份程式可以用 [Capacitor](https://capacitorjs.com/) 包成 iOS App（設定在 `capacitor.config.ts`）。
 
+- **Bundle ID：`app.azukieveryday`**。舊版 ACACIA 是 `app.acaciaeveryday`，兩支 App 可以同時裝在同一支手機，資料各自獨立
+- **URL Scheme：**目前沒有自訂 URL Scheme；之後若要新增，請使用 `azukieveryday`，避免跟舊版衝突
+- `ios/` 原生專案產生後若要再改 Bundle ID，Xcode 專案的 `PRODUCT_BUNDLE_IDENTIFIER` 也要一起改（`capacitor.config.ts` 的 `appId` 只在 `npx cap add ios` 時寫入原生專案）
+
 ### 資料存在哪裡
 
 | 資料 | 網頁版 | iOS App |
