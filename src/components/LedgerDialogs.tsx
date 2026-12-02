@@ -12,6 +12,7 @@ import { Button } from './Button'
 import { ColorSwatches } from './ColorSwatches'
 import { Dialog } from './Dialog'
 import { Field } from './Field'
+import { onRadioGroupKeyDown, radioTabIndex } from './radioGroup'
 
 const selectClass = 'w-full rounded-(--radius-control) border border-line bg-oat px-3 py-2.5 text-sm font-normal text-ink outline-none focus:border-sage'
 
@@ -48,9 +49,9 @@ export function LedgerEntryDialog({ entry, date, onClose }: { entry: LedgerEntry
           save()
         }}
       >
-        <div role="radiogroup" aria-label={t('ledger.type')} className="grid grid-cols-2 gap-1 rounded-(--radius-control) border border-line bg-oat p-1">
-          {(['expense', 'income'] as const).map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={type === k} onClick={() => setType(k)} className={`rounded-[8px] py-2 text-sm font-bold ${type === k ? 'bg-paper text-sage-dark shadow-soft' : 'text-muted'}`}>
+        <div role="radiogroup" aria-label={t('ledger.type')} onKeyDown={onRadioGroupKeyDown} className="grid grid-cols-2 gap-1 rounded-(--radius-control) border border-line bg-oat p-1">
+          {(['expense', 'income'] as const).map((k, i) => (
+            <button key={k} type="button" role="radio" aria-checked={type === k} tabIndex={radioTabIndex(type === k, i, true)} onClick={() => setType(k)} className={`rounded-[8px] py-2 text-sm font-bold ${type === k ? 'bg-paper text-sage-dark shadow-soft' : 'text-muted'}`}>
               {t(`ledger.${k}`)}
             </button>
           ))}
@@ -69,16 +70,20 @@ export function LedgerEntryDialog({ entry, date, onClose }: { entry: LedgerEntry
           </label>
         </div>
         <fieldset className="grid gap-1.5">
-          <legend className="mb-1.5 text-xs font-semibold text-muted">{t('ledger.category')}</legend>
-          <div className="flex flex-wrap gap-1.5">
-            {options.map((c) => {
+          <legend id="ledger-category-legend" className="mb-1.5 text-xs font-semibold text-muted">
+            {t('ledger.category')}
+          </legend>
+          <div role="radiogroup" aria-labelledby="ledger-category-legend" onKeyDown={onRadioGroupKeyDown} className="flex flex-wrap gap-1.5">
+            {options.map((c, i) => {
               const p = paletteOf(c.color)
               const on = c.id === effectiveCategory
               return (
                 <button
                   key={c.id}
                   type="button"
-                  aria-pressed={on}
+                  role="radio"
+                  aria-checked={on}
+                  tabIndex={radioTabIndex(on, i, true)}
                   onClick={() => setCategoryId(c.id)}
                   className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-bold ${on ? 'border-sage ring-2 ring-sage/25' : 'border-transparent'}`}
                   style={{ background: p.bg, color: p.fg }}
@@ -158,12 +163,13 @@ export function CategoryManagerDialog({ onClose }: { onClose: () => void }) {
                 <Icon name={c.icon} size={22} />
                 <span className="flex-1 text-sm font-bold">{c.label}</span>
                 <span className="text-[length:calc(10px*var(--fs))]">{t(`ledger.${c.type}`)}</span>
-                <button type="button" className="text-xs font-bold underline" onClick={() => startEdit(c.id)}>
+                <button type="button" aria-label={t('common.editItem', { name: c.label })} className="touch-hit text-xs font-bold underline" onClick={() => startEdit(c.id)}>
                   {t('common.edit')}
                 </button>
                 <button
                   type="button"
-                  className="text-xs font-bold underline"
+                  aria-label={t('common.deleteItem', { name: c.label })}
+                  className="touch-hit text-xs font-bold underline"
                   onClick={() => {
                     if (window.confirm(t('ledger.deleteCategoryConfirm', { label: c.label }))) usePersonalStore.getState().deleteCustomCategory(c.id)
                   }}
@@ -187,9 +193,18 @@ export function CategoryManagerDialog({ onClose }: { onClose: () => void }) {
           </label>
           <div className="grid gap-1.5 text-xs font-semibold text-muted">
             <span>{t('ledger.icon')}</span>
-            <div role="radiogroup" aria-label={t('ledger.icon')} className="flex flex-wrap gap-1.5">
-              {CATEGORY_ICON_CHOICES.map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={icon === n} aria-label={n} onClick={() => setIcon(n)} className={`grid size-9 place-items-center rounded-full border ${icon === n ? 'border-sage bg-sage-light' : 'border-line'}`}>
+            <div role="radiogroup" aria-label={t('ledger.icon')} onKeyDown={onRadioGroupKeyDown} className="flex flex-wrap gap-1.5">
+              {CATEGORY_ICON_CHOICES.map((n, i) => (
+                <button
+                  key={n}
+                  type="button"
+                  role="radio"
+                  aria-checked={icon === n}
+                  tabIndex={radioTabIndex(icon === n, i, CATEGORY_ICON_CHOICES.includes(icon))}
+                  aria-label={t(`categoryIcons.${n}`)}
+                  title={t(`categoryIcons.${n}`)}
+                  onClick={() => setIcon(n)}
+                  className={`touch-hit grid size-9 place-items-center rounded-full border ${icon === n ? 'border-sage bg-sage-light' : 'border-line'}`}>
                   <Icon name={n} size={22} />
                 </button>
               ))}

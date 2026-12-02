@@ -35,6 +35,6 @@
 ## 同步修改的範圍
 
 - 介面文字有新增或變更時，6 種語言檔（`src/i18n/locales/` 的 zh-TW、ja、en、ko、fr、de）都要同步更新，不可留空或漏譯。
-- 儲存、同步或對外連線有變更時，必須檢查三語隱私權政策（`src/pages/privacy/policy.ts`）是否需要一起更新；內容有變更時依 `src/core/consent.ts` 的說明處理 `PRIVACY_VERSION`。
+- 儲存、同步或對外連線有變更時，必須檢查三語隱私權政策（`src/pages/privacy/locales/` 的三個語言檔，入口 `src/pages/privacy/policy.ts`）是否需要一起更新；內容有變更時依 `src/core/consent.ts` 的說明處理 `PRIVACY_VERSION`。
 - 資料儲存（主資料、快照、同意紀錄）一律透過 `src/adapters/kv/` 與 `src/adapters/consentStorage.ts` 讀寫（網頁版 IndexedDB、iOS App 檔案），store 與畫面不直接碰 IndexedDB 或 Capacitor。
 - 語言、字體大小、最近搜尋這類小偏好可以用 localStorage，但 key 必須以 `acacia` 開頭（「刪除所有資料」靠這個前綴清除）。

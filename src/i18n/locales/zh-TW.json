@@ -78,7 +78,9 @@
     "delete": "刪除",
     "edit": "編輯",
     "save": "儲存",
-    "undo": "復原"
+    "undo": "復原",
+    "editItem": "編輯「{{name}}」",
+    "deleteItem": "刪除「{{name}}」"
   },
   "consent": {
     "agree": "同意並開始使用",
@@ -169,6 +171,29 @@
     "vacation": "度假旅行",
     "wake": "起床",
     "work": "上班工作"
+  },
+  "categoryIcons": {
+    "stocks": "股票",
+    "loan": "貸款",
+    "insurance": "保險",
+    "education": "教育",
+    "clothing": "服飾",
+    "food": "餐飲",
+    "cafe": "咖啡",
+    "drinks": "飲料",
+    "dessert": "甜點",
+    "transport": "交通",
+    "housing": "居住",
+    "leisure": "休閒娛樂",
+    "health": "醫療保健",
+    "celebrate": "慶祝",
+    "book": "書籍",
+    "flight": "機票旅行",
+    "shopping": "購物",
+    "card": "信用卡",
+    "receipt": "收據",
+    "box": "包裹",
+    "tag": "標籤"
   },
   "ledger": {
     "add": "新增收支",

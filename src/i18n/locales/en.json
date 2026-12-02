@@ -78,7 +78,9 @@
     "delete": "Delete",
     "edit": "Edit",
     "save": "Save",
-    "undo": "Undo"
+    "undo": "Undo",
+    "editItem": "Edit “{{name}}”",
+    "deleteItem": "Delete “{{name}}”"
   },
   "consent": {
     "agree": "Agree and start",
@@ -169,6 +171,29 @@
     "vacation": "Vacation",
     "wake": "Wake up",
     "work": "Work"
+  },
+  "categoryIcons": {
+    "stocks": "Stocks",
+    "loan": "Loan",
+    "insurance": "Insurance",
+    "education": "Education",
+    "clothing": "Clothing",
+    "food": "Food",
+    "cafe": "Café",
+    "drinks": "Drinks",
+    "dessert": "Dessert",
+    "transport": "Transport",
+    "housing": "Housing",
+    "leisure": "Leisure",
+    "health": "Health",
+    "celebrate": "Celebration",
+    "book": "Books",
+    "flight": "Flights & travel",
+    "shopping": "Shopping",
+    "card": "Credit card",
+    "receipt": "Receipt",
+    "box": "Parcel",
+    "tag": "Tag"
   },
   "ledger": {
     "add": "New entry",

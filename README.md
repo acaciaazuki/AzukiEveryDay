@@ -106,7 +106,7 @@ npm run icons   # 需要 Playwright 的 Chromium（npx playwright install chromi
 
 ## 隱私權政策、自動備份與刪除資料
 
-- 隱私權政策（繁中／日文／英文）全文在 `src/pages/privacy/policy.ts`，三種語言的章節與段落結構由測試檢查是否一致。改到儲存、同步或對外連線時要一起更新，並依 `src/core/consent.ts` 的說明處理 `PRIVACY_VERSION`（政策頁的「最後更新」直接沿用它，改版後使用者會被要求重新同意）。支援信箱是 **acacia.qiqi@gmail.com**（可用 `VITE_SUPPORT_EMAIL` 覆寫）。
+- 隱私權政策（繁中／日文／英文）全文在 `src/pages/privacy/locales/{zh-TW,ja,en}.ts`（入口 `src/pages/privacy/policy.ts`；畫面透過 `policyLoader.ts` 只下載目前語言），三種語言的章節與段落結構由測試檢查是否一致。改到儲存、同步或對外連線時要一起更新，並依 `src/core/consent.ts` 的說明處理 `PRIVACY_VERSION`（政策頁的「最後更新」直接沿用它，改版後使用者會被要求重新同意）。支援信箱是 **acacia.qiqi@gmail.com**（可用 `VITE_SUPPORT_EMAIL` 覆寫）。
 - 使用前同意：第一次使用、或隱私權政策／第三方授權清單改版時，以全螢幕面板（`src/components/ConsentGate.tsx`）擋住整個 App；同意前不啟動 Google 登入、自動備份與同步。
 - 自動備份：距上次超過 12 小時且資料有變動時建立快照（最多 7 份）；已登入時另外上傳到 Drive 的 `acacia_backup_v2.json`。匯入 JSON 與還原快照前都會先備份目前的資料。
 - 最近刪除：刪除的行程先放 30 天，可以還原，之後自動轉成刪除標記。

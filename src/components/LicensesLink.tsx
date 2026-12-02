@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { preloadable } from './lazyDialogs'
 
 // 授權清單（含套件資料）只有點開時才下載，不影響首頁載入
-const LicensesDialog = lazy(() => import('./LicensesDialog'))
+const LicensesDialog = preloadable(() => import('./LicensesDialog').then((m) => m.default))
 
 /** 低調的「第三方授權清單」小文字連結，點開授權清單面板 */
 export function LicensesLink({ className = '' }: { className?: string }) {
@@ -17,11 +18,7 @@ export function LicensesLink({ className = '' }: { className?: string }) {
       >
         {t('licenses.link')}
       </button>
-      {open && (
-        <Suspense fallback={null}>
-          <LicensesDialog open={open} onOpenChange={setOpen} />
-        </Suspense>
-      )}
+      {open && <LicensesDialog open={open} onOpenChange={setOpen} />}
     </>
   )
 }

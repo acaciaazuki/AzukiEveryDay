@@ -78,7 +78,9 @@
     "delete": "Supprimer",
     "edit": "Modifier",
     "save": "Enregistrer",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "editItem": "Modifier « {{name}} »",
+    "deleteItem": "Supprimer « {{name}} »"
   },
   "consent": {
     "agree": "Accepter et commencer",
@@ -169,6 +171,29 @@
     "vacation": "Vacances",
     "wake": "Réveil",
     "work": "Travail"
+  },
+  "categoryIcons": {
+    "stocks": "Actions",
+    "loan": "Prêt",
+    "insurance": "Assurance",
+    "education": "Éducation",
+    "clothing": "Vêtements",
+    "food": "Alimentation",
+    "cafe": "Café",
+    "drinks": "Boissons",
+    "dessert": "Dessert",
+    "transport": "Transports",
+    "housing": "Logement",
+    "leisure": "Loisirs",
+    "health": "Santé",
+    "celebrate": "Fête",
+    "book": "Livres",
+    "flight": "Vols et voyages",
+    "shopping": "Achats",
+    "card": "Carte bancaire",
+    "receipt": "Reçu",
+    "box": "Colis",
+    "tag": "Étiquette"
   },
   "ledger": {
     "add": "Nouvelle opération",

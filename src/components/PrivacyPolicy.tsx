@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getPrivacyPolicy, getSupportEmail } from '../pages/privacy/policy'
+import { usePrivacyPolicy } from '../pages/privacy/policyLoader'
+import { getSupportEmail } from '../pages/privacy/supportEmail'
 
 const EMAIL = getSupportEmail()
 const LINK = new RegExp(`(https://[^\\s）)、，。]+|${EMAIL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'g')
@@ -24,10 +25,19 @@ function rich(text: string): ReactNode[] {
   })
 }
 
-/** 隱私權政策全文：依目前語言顯示繁中、日文或英文（韓、法、德顯示英文版並附說明；放在 PrivacyDialog 裡） */
+/**
+ * 隱私權政策全文：依目前語言顯示繁中、日文或英文（韓、法、德顯示英文版並附說明；放在 PrivacyDialog 裡）。
+ * 只下載目前語言的全文；通常開面板前已經預先下載好，還沒好時先顯示一行載入中的小字。
+ */
 export function PrivacyPolicy() {
   const { t, i18n } = useTranslation()
-  const doc = getPrivacyPolicy(i18n.resolvedLanguage ?? 'zh-TW', EMAIL)
+  const doc = usePrivacyPolicy(i18n.resolvedLanguage ?? 'zh-TW', EMAIL)
+  if (!doc)
+    return (
+      <p role="status" className="py-6 text-center text-sm text-muted">
+        {t('app.loading')}
+      </p>
+    )
 
   return (
     <div className="grid gap-4 text-sm">
@@ -47,9 +57,10 @@ export function PrivacyPolicy() {
               <a
                 href={`#${s.id}`}
                 onClick={(e) => {
-                  // 在面板裡捲動，不改網址
+                  // 在面板裡捲動，不改網址；系統設定「減少動態效果」時直接跳過去
                   e.preventDefault()
-                  document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+                  document.getElementById(s.id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
                 }}
                 className="text-sage-dark hover:underline"
               >

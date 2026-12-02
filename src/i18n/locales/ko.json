@@ -78,7 +78,9 @@
     "delete": "삭제",
     "edit": "편집",
     "save": "저장",
-    "undo": "실행 취소"
+    "undo": "실행 취소",
+    "editItem": "“{{name}}” 편집",
+    "deleteItem": "“{{name}}” 삭제"
   },
   "consent": {
     "agree": "동의하고 시작하기",
@@ -169,6 +171,29 @@
     "vacation": "휴가·여행",
     "wake": "기상",
     "work": "출근·업무"
+  },
+  "categoryIcons": {
+    "stocks": "주식",
+    "loan": "대출",
+    "insurance": "보험",
+    "education": "교육",
+    "clothing": "의류",
+    "food": "식비",
+    "cafe": "카페",
+    "drinks": "음료",
+    "dessert": "디저트",
+    "transport": "교통",
+    "housing": "주거",
+    "leisure": "여가",
+    "health": "의료·건강",
+    "celebrate": "축하",
+    "book": "도서",
+    "flight": "항공·여행",
+    "shopping": "쇼핑",
+    "card": "신용카드",
+    "receipt": "영수증",
+    "box": "택배",
+    "tag": "태그"
   },
   "ledger": {
     "add": "수입·지출 추가",

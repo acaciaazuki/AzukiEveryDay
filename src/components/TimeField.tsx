@@ -192,7 +192,7 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
         />
         <span className="ml-auto flex shrink-0 items-center">
           {optional && value && (
-            <button type="button" onClick={clear} aria-label={t('time.clear', { label })} title={t('time.clear', { label })} className="grid size-7 place-items-center rounded-full text-muted hover:bg-sage-light">
+            <button type="button" onClick={clear} aria-label={t('time.clear', { label })} title={t('time.clear', { label })} className="touch-hit grid size-7 place-items-center rounded-full text-muted hover:bg-sage-light">
               <Icon name="close" className="size-[1.3em]" />
             </button>
           )}
@@ -203,7 +203,7 @@ export function TimeField({ label, value, onChange, optional = false }: { label:
             aria-expanded={open}
             aria-controls={open ? pickerId : undefined}
             onClick={() => setOpen((o) => !o)}
-            className={`grid size-7 place-items-center rounded-full text-sage-dark hover:bg-sage-light ${open ? 'bg-sage-light' : ''}`}
+            className={`touch-hit grid size-7 place-items-center rounded-full text-sage-dark hover:bg-sage-light ${open ? 'bg-sage-light' : ''}`}
           >
             <Icon name="clock" className="size-[1.5em]" />
           </button>
